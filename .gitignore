@@ -1,0 +1,44 @@
+# Build folders
+build/
+bin/
+lib/
+x64/
+Debug/
+Release/
+RelWithDebInfo/
+MinSizeRel/
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+
+# Visual Studio
+.vs/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# MSVC
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.ipdb
+*.iobj
+
+# Logs
+*.log
+
+# MSBuild
+*.tlog
+*.lastbuildstate
+*.recipe
+
+# Executables
+*.exe
+*.dll
+*.lib
