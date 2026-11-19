@@ -45,6 +45,8 @@ private:
 
 	std::unordered_map<sock, std::unique_ptr<tcp_connection>> connections;
 
+	std::vector<sock> to_remove;
+
 	buffer temp_buffer;
 
 	tcp_connection_callback _connection_callback;

@@ -3,7 +3,7 @@
 
 
 acceptor::acceptor(poller& poller, uint16_t port, listen_address ctx) : _poller(poller), m_listen_socket(tcpsocket::create(address_family_info::INET)),
-														m_acceptor_channel(std::make_unique<channel>(m_listen_socket->get_s(), 0, POLLRDNORM))
+														m_acceptor_channel(std::make_unique<channel>(m_listen_socket->get_s()))
 {
 	std::string ip;
 	switch (ctx)

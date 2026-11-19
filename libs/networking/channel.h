@@ -21,8 +21,7 @@ class channel
 {
 public:
 
-	channel(sock socket);
-	channel(sock socket, int revents, int events);
+	explicit channel(sock socket, int events = POLLRDNORM);
 
 	inline short get_revents() const { return _revents; }
 	inline short get_events() const { return _events; }

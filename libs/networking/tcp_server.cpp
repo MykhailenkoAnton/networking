@@ -35,6 +35,20 @@ void tcpserver::update()
 {
 	m_Poller->update();
 
+	for (auto& s : to_remove)
+	{
+		auto tcpsock = connections.find(s);
+		if (tcpsock == connections.end())
+		{
+			continue;
+		}
+
+		std::cout << "remove connection for " << s << std::endl;
+
+		m_Poller->remove_channel(tcpsock->second->get_channel());
+		connections.erase(s);
+	}
+
 	//for (sock& fd : ready_to_use)
 	//{
 	//	if (fd == m_Acceptor->get_listen_socket()->get_s())
@@ -90,6 +104,11 @@ void tcpserver::on_connected(std::unique_ptr<tcpsocket> new_connection_sock)
 {
 	sock to_cache = new_connection_sock->get_s();
 	std::unique_ptr<tcp_connection> new_conection(new tcp_connection(std::move(new_connection_sock)));
+	new_conection->set_close_cb([this](sock s)
+	{
+		to_remove.emplace_back(s);
+	});
+
 	m_Poller->add_channel(new_conection->get_channel());
 
 	if (_connection_callback)

@@ -1,13 +1,13 @@
 #pragma once
 
 #include <vector>
+#include "types.h"
 
 class buffer
 {
 public:
-
-	const char* get() const { return &_buffer[0]; }
-	int get_size() const { return _buffer.size(); }
+	buffer();
+	int read_fd(sock s);
 
 private:
 

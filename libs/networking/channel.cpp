@@ -1,12 +1,7 @@
 #include "channel.h"
 
-channel::channel(sock socket) : _fd(socket)
-{
-	_revents = 0;
-	_events = 0;
-}
 
-channel::channel(sock socket, int revents, int events) : _fd(socket), _revents(revents), _events(events)
+channel::channel(sock socket, int events) : _fd(socket), _revents(0), _events(events)
 {
 }
 
