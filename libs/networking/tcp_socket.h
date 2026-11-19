@@ -13,16 +13,16 @@ class tcpsocket
 public:
 	~tcpsocket();
 	static std::unique_ptr<tcpsocket> create(address_family_info family_info);
-	static std::unique_ptr<tcpsocket> create(sock sock);
 
 	void connect(std::string address, std::string port);
 	void send(std::string message);
 	int receive(void* buffer, int len);
 	void bind(const address_info& ai);
 	void listen(int backlog = 32);
+	bool set_is_blocking(bool is_blocking);
 	void shutdown();
 
-	std::shared_ptr<tcpsocket> accept();
+	std::unique_ptr<tcpsocket> accept();
 private:
 	explicit tcpsocket(sock s_t) : s(s_t)
 	{}

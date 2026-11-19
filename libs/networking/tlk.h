@@ -4,5 +4,5 @@ class network
 {
 public:
 	void init();
-	~network();
+	void deinit();
 };

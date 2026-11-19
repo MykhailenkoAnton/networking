@@ -22,15 +22,10 @@ std::unique_ptr<tcpsocket> tcpsocket::create(address_family_info family_info)
 	return std::unique_ptr<tcpsocket>(new tcpsocket(s_t));
 }
 
-std::unique_ptr<tcpsocket> tcpsocket::create(SOCKET sock)
-{
-	return std::unique_ptr<tcpsocket>(new tcpsocket(sock));
-}
-
 void tcpsocket::connect(std::string address, std::string port)
 {
-	std::shared_ptr<address_info> info = utils::create_address_info(address, port);
-	int connect_result = ::connect(s, &info->get_soc_addrinfo(), info->get_size());
+	address_info info(address, std::stoi(port));
+	int connect_result = ::connect(s, info.get_soc_addrinfo(), info.get_size());
 	if (connect_result == SOCKET_ERROR)
 	{
 		std::string error_msg = "unabled to connect: " + std::to_string(WSAGetLastError());
@@ -71,7 +66,7 @@ int tcpsocket::receive(void* buffer, int len)
 
 void tcpsocket::bind(const address_info& ai)
 {
-	int bind_result = ::bind(s, &ai.get_soc_addrinfo(), ai.get_size());
+	int bind_result = ::bind(s, ai.get_soc_addrinfo(), ai.get_size());
 	if (bind_result == SOCKET_ERROR)
 	{
 		std::string error_msg = "bind failed with error " + std::to_string(WSAGetLastError());
@@ -89,7 +84,13 @@ void tcpsocket::listen(int backlog)
 	}
 }
 
-std::shared_ptr<tcpsocket> tcpsocket::accept()
+bool tcpsocket::set_is_blocking(bool is_blocking) 
+{
+	unsigned long non_blocking = is_blocking ? 0 : 1;
+	return ioctlsocket(s, FIONBIO, &non_blocking) == 0;
+}
+
+std::unique_ptr<tcpsocket> tcpsocket::accept()
 {
 	SOCKET accepted_socket = ::accept(s, nullptr, nullptr);
 	if (accepted_socket == INVALID_SOCKET)
@@ -98,5 +99,5 @@ std::shared_ptr<tcpsocket> tcpsocket::accept()
 		throw std::runtime_error(error_msg);
 	}
 
-	return std::shared_ptr<tcpsocket>(new tcpsocket(accepted_socket));
+	return std::unique_ptr<tcpsocket>(new tcpsocket(accepted_socket));
 }

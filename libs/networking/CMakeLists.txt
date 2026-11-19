@@ -8,6 +8,20 @@ set(SOURCE_FILES
     types.h
     tlk.h
     tlk.cpp
+    tcp_server.h
+    tcp_server.cpp
+    tcp_connection.h
+    tcp_connection.cpp
+    acceptor.h
+    acceptor.cpp
+    poller.h
+    poller.cpp
+    channel.h
+    channel.cpp
+    buffer.h
+    buffer.cpp
+    tcp_client.h
+    tcp_client.cpp
 )
 
 add_library(${PROJECT_NAME} ${SOURCE_FILES})

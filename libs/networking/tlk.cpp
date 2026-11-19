@@ -27,7 +27,7 @@ void network::init()
 #endif
 }
 
-network::~network()
+void network::deinit()
 {
 #if defined(_WIN32) || defined(_WIN64)
 	WSACleanup();

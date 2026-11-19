@@ -7,9 +7,25 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
+
 #elif defined(__linux__)
 
 #endif
+
+#include <functional>
+#include <memory>
+
+
+
+
+
+
+enum class listen_address
+{
+	local_onl = 0,
+	local_net,
+	all
+};
 
 enum class address_family_info
 {
@@ -23,3 +39,10 @@ using sock = SOCKET;
 #else
 using sock = int;
 #endif
+
+// callbacks
+
+using ready_callback = std::function<void()>;
+using error_callback = std::function<void()>;
+using tcp_connection_callback = std::function<void(const class tcp_connection&)>;
+using new_connection_callback = std::function<void(std::unique_ptr<class tcpsocket>)>;
