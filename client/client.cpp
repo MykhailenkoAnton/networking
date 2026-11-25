@@ -4,7 +4,6 @@
 #include <ctime>
 
 #include <thread>
-
 #include "networking/types.h"
 #include "networking/tcp_socket.h"
 
@@ -18,23 +17,13 @@ enum class packet_type
 	server_ping
 };
 
-namespace
-{
-	void print_message(int bytes, const char* buff)
-	{
-		for (int i = 0; i < bytes; ++i)
-		{
-			std::cout << buff[i];
-		}
-	}
-}
 
 int main()
 {
 	network net;
 	try
 	{
-		net.init();
+		//net.init();
 	}
 	catch (const std::runtime_error& wsa)
 	{
@@ -46,16 +35,24 @@ int main()
 		//// client will be
 		tcpclient cli;
 		cli.connect("127.0.0.1", "27015");
-		cli.send("hello from client");
+		cli.send("ping");
 
-		//cli.set_message_callback([]() 
-		//{
+		cli.set_message_callback([](const std::shared_ptr<tcp_connection>&, buffer& buffer)
+		{
+			std::cout << buffer.read_all() << std::endl;
+		});
 
-		//});
+
+	
+		while (true)
+		{
+			cli.update();
+	
+		}
 	}
 
 
-	net.deinit();
+	//net.deinit();
 
 
 	return 0;

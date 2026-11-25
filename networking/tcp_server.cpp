@@ -34,20 +34,8 @@ void tcpserver::start()
 void tcpserver::update()
 {
 	m_Poller->update();
+	remove_closed();
 
-	for (auto& s : to_remove)
-	{
-		auto tcpsock = connections.find(s);
-		if (tcpsock == connections.end())
-		{
-			continue;
-		}
-
-		std::cout << "remove connection for " << s << std::endl;
-
-		m_Poller->remove_channel(tcpsock->second->get_channel());
-		connections.erase(s);
-	}
 
 	//for (sock& fd : ready_to_use)
 	//{
@@ -100,6 +88,17 @@ void tcpserver::set_client_connection_callback(const tcp_connection_callback& ca
 	_connection_callback = callback;
 }
 
+void tcpserver::set_client_remove_connection_callback(const tcp_connection_callback& callback)
+{
+	_connection_remove_callback = callback;
+}
+
+void tcpserver::set_message_callback(const msg_callback& callback)
+{
+	_message_callback = callback;
+
+}
+
 void tcpserver::on_connected(std::unique_ptr<tcpsocket> new_connection_sock)
 {
 	sock to_cache = new_connection_sock->get_s();
@@ -109,6 +108,8 @@ void tcpserver::on_connected(std::unique_ptr<tcpsocket> new_connection_sock)
 		to_remove.emplace_back(s);
 	});
 
+	new_conection->set_msg_cb(_message_callback);
+
 	m_Poller->add_channel(new_conection->get_channel());
 
 	if (_connection_callback)
@@ -117,4 +118,24 @@ void tcpserver::on_connected(std::unique_ptr<tcpsocket> new_connection_sock)
 	}
 
 	connections.insert({ to_cache, std::move(new_conection) });
+}
+
+void tcpserver::remove_closed()
+{
+	for (auto& s : to_remove)
+	{
+		auto it = connections.find(s);
+		if (it == connections.end())
+		{
+			continue;
+		}
+
+		const std::shared_ptr<tcp_connection>& conn_to_remove = it->second;
+		if (_connection_remove_callback)
+			_connection_remove_callback(*conn_to_remove);
+
+
+		m_Poller->remove_channel(conn_to_remove->get_channel());
+		connections.erase(s);
+	}
 }

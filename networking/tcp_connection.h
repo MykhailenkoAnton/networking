@@ -8,7 +8,7 @@
 #include "buffer.h"
 
 
-class tcp_connection
+class tcp_connection : public std::enable_shared_from_this<tcp_connection>
 {
 public:
 	tcp_connection(std::unique_ptr<tcpsocket> socket);
@@ -24,15 +24,21 @@ public:
 	{
 		_close_cb = cb;
 	}
+
+	inline void set_msg_cb(msg_callback cb)
+	{
+		_msg_cb = cb;
+	}
+
 private:
 	void read();
-
-	void handleClose();
+	void hande_err();
 
 private:
 	std::unique_ptr<tcpsocket> m_Socket;
 	std::unique_ptr<channel> m_Channel;
 	close_callback _close_cb;
+	msg_callback _msg_cb;
 
 	buffer buff;
 };

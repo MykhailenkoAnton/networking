@@ -24,7 +24,7 @@ class poller
 {
 public:
 	poller();
-	void update();
+	void update(int duration = -1);
 
 	void add_channel(channel& chan);
 	void remove_channel(const channel& chan);

@@ -47,3 +47,4 @@ using error_callback = std::function<void()>;
 using tcp_connection_callback = std::function<void(const class tcp_connection&)>;
 using new_connection_callback = std::function<void(std::unique_ptr<class tcpsocket>)>;
 using close_callback = std::function<void(sock s)>;
+using msg_callback = std::function<void(const std::shared_ptr<tcp_connection>&, class buffer& buffer)>;

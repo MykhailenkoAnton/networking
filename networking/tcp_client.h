@@ -7,6 +7,10 @@
 
 #include "tcp_connection.h"
 
+#include "poller.h"
+
+#include "types.h"
+
 class tcpclient
 {
 
@@ -14,12 +18,16 @@ public:
 	tcpclient();
 	~tcpclient();
 
+	void update();
+
 	void connect(std::string adr, std::string port);
 	void send(std::string msg);
 
-	//void set_message_callback();
-
+	void set_message_callback(msg_callback cb);
+	
 private:
 
-	std::unique_ptr<tcp_connection> connection;
+	std::shared_ptr<tcp_connection> connection;
+	std::unique_ptr<poller> _poller; // temp. future will be in loop
+	msg_callback _msg_cb;
 };

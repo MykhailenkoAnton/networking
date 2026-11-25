@@ -9,14 +9,14 @@ poller::poller()
 }
 
 
-void poller::update()
+void poller::update(int duration)
 {
 	if (_fds.empty())
 	{
 		return;
 	}
 
-	int result = WSAPoll(_fds.data(), _fds.size(), -1);
+	int result = WSAPoll(_fds.data(), _fds.size(), duration);
 	if (result < 0)
 	{
 		std::cerr << "Unable to poll, error: " << WSAGetLastError() << '\n';
