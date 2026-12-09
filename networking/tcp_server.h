@@ -20,17 +20,13 @@
 
 
 
-
-
-
-
 class tcpserver
 {
 public:
 	tcpserver(uint16_t port);
 
 	void start();
-	void update();
+	void update(const duration& dur);
 
 	void set_client_connection_callback(const tcp_connection_callback& callback);
 	void set_client_remove_connection_callback(const tcp_connection_callback& callback);

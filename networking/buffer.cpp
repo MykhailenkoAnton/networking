@@ -4,17 +4,13 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstring>
 
 #if defined(_WIN32) || defined(_WIN64)
-
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
 #include <winsock2.h>
-#include <ws2tcpip.h>
-
 
 #elif defined(__linux__)
-
+#include <sys/uio.h>
 #endif
 
 
@@ -27,7 +23,10 @@ buffer::buffer(size_t capacity) : write_index(0), read_index(0), _capacity(capac
 int buffer::read_fd(sock s)
 {
 	char temp_buff[65536];
-	WSABUF buf[2];
+	platform_buff buf[2];
+
+#if defined(_WIN32) || defined(_WIN64)
+
 	buf[0].buf = &_buffer[0] + write_index;
 	buf[0].len = writeble_bytes();
 	buf[1].buf = &temp_buff[0];
@@ -42,17 +41,25 @@ int buffer::read_fd(sock s)
 		return -1;
 	}
 
-	if (received <= writeble_bytes())
-		write_index += received;
-	else
-	{
-		int diff_to_write = _buffer.size() - write_index;
-		write_index = size();
-		append(temp_buff, received - diff_to_write);
-	}
-
-
+	update_buffer_data(received, temp_buff);
 	return received;
+
+#elif defined(__linux__)
+
+	buf[0].iov_base = &_buffer[0] + write_index;
+	buf[0].iov_len = writeble_bytes();
+	buf[1].iov_base = &temp_buff[0];
+	buf[1].iov_len = sizeof temp_buff;
+
+	int buff_count = (writeble_bytes() < sizeof temp_buff) ? 2 : 1;
+	ssize_t n = ::readv(s, buf, buff_count);
+	if (n > 0)
+	{
+		update_buffer_data(n, temp_buff);
+	}
+	
+	return n;
+#endif
 }
 
 int buffer::size() const
@@ -151,6 +158,18 @@ std::string_view buffer::get_unread_str() const
 	std::string_view str(begin, end);
 
 	return str;
+}
+
+void buffer::update_buffer_data(int data_bytes, const char* buff)
+{
+	if (data_bytes <= writeble_bytes())
+		write_index += data_bytes;
+	else
+	{
+		int diff_to_write = _buffer.size() - write_index;
+		write_index = size();
+		append(buff, data_bytes - diff_to_write);
+	}
 }
 
 size_t buffer::writeble_bytes() const

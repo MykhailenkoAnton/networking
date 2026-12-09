@@ -8,7 +8,7 @@ acceptor::acceptor(poller& poller, uint16_t port, listen_address ctx) : _poller(
 	std::string ip;
 	switch (ctx)
 	{
-	case listen_address::local_onl:
+	case listen_address::local_only:
 		ip = "127.0.0.1";
 		break;
 	case listen_address::local_net:
@@ -35,6 +35,7 @@ acceptor::acceptor(poller& poller, uint16_t port, listen_address ctx) : _poller(
 
 	});
 
+	m_acceptor_channel->update_events(READ_EVENTS);
 	_poller.add_channel(*m_acceptor_channel);
 }
 

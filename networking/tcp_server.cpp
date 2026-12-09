@@ -4,16 +4,6 @@
 #include <vector>
 #include <algorithm>
 
-#if defined(_WIN32) || defined(_WIN64)
-
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <winsock2.h>
-#include <ws2tcpip.h>
-
-#elif defined(__linux__)
-
-#endif
 
 tcpserver::tcpserver(uint16_t port) : 
 	m_Port(port),
@@ -31,9 +21,9 @@ void tcpserver::start()
 	m_Acceptor->listen();
 }
 
-void tcpserver::update()
+void tcpserver::update(const duration& dur)
 {
-	m_Poller->update();
+	m_Poller->update(dur);
 	remove_closed();
 
 
@@ -110,6 +100,7 @@ void tcpserver::on_connected(std::unique_ptr<tcpsocket> new_connection_sock)
 
 	new_conection->set_msg_cb(_message_callback);
 
+	new_conection->get_channel().update_events(READ_EVENTS);
 	m_Poller->add_channel(new_conection->get_channel());
 
 	if (_connection_callback)

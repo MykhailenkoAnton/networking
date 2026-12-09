@@ -14,11 +14,7 @@ public:
 	acceptor(poller& poller, uint16_t port, listen_address ctx);
 	~acceptor();
 
-	//const std::unique_ptr<tcpsocket>& get_listen_socket() const { return m_listen_socket; }
-	//const std::unique_ptr<channel>& get_acceptor_channel() const { return m_acceptor_channel; }
-
 	void set_new_connection_callback(const new_connection_callback& new_connection);
-
 	void listen();
 
 private:

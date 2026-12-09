@@ -4,33 +4,20 @@
 
 #include <algorithm>
 
-poller::poller()
+#include "poller_factory.h"
+
+poller::poller() : _p_poller(create_plarform_poller())
 {
-}
+}	
 
-
-void poller::update(int duration)
+void poller::update(const duration& dur)
 {
-	if (_fds.empty())
-	{
-		return;
-	}
-
-	int result = WSAPoll(_fds.data(), _fds.size(), duration);
-	if (result < 0)
-	{
-		std::cerr << "Unable to poll, error: " << WSAGetLastError() << '\n';
-		return;
-	}
+	std::vector<poll_events> ready_fds;
+	int result = _p_poller->update(dur, ready_fds);
 
 	std::vector<channel*> active;
-	for (auto iter = _fds.begin(); iter != _fds.end() && result > 0; iter++)
+	for (auto iter = ready_fds.begin(); iter != ready_fds.end() && result > 0; iter++)
 	{
-		if (result == 0)
-		{
-			break;
-		}
-
 		if (iter->revents == 0)
 		{
 			continue;
@@ -38,15 +25,13 @@ void poller::update(int duration)
 
 		result--;
 
-		if (iter->revents > 0)
+		if (auto it = _channels.find(iter->fd); it != _channels.end())
 		{
-			if (auto it = _channels.find(iter->fd); it != _channels.end())
-			{
-				_channels[iter->fd]->update_revents(iter->revents);
-				active.push_back(it->second);
-			}
+			_channels[iter->fd]->update_revents(iter->revents);
+			active.push_back(it->second);
 		}
 	}
+
 
 	for (auto& channel : active)
 	{
@@ -56,7 +41,7 @@ void poller::update(int duration)
 
 void poller::add_channel(channel& chan)
 {
-	_fds.push_back({chan.get_fd(), chan.get_events(), chan.get_revents() });
+	_p_poller->add_fds(chan);
 	_channels[chan.get_fd()] = &chan;
 }
 
@@ -67,8 +52,6 @@ void poller::remove_channel(const channel& chan)
 		_channels.erase(chan.get_fd());
 	}
 
-	_fds.erase(std::remove_if(_fds.begin(), _fds.end(), [&chan](const WSAPOLLFD& data)
-	{
-		return data.fd == chan.get_fd();
-	}), _fds.end());
+	_p_poller->remove_fds(chan);
+
 }

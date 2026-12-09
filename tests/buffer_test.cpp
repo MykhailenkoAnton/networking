@@ -1,14 +1,9 @@
 #include<gtest/gtest.h>
 
 #if defined(_WIN32) || defined(_WIN64)
-
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
 #include <winsock2.h>
-#include <ws2tcpip.h>
-
 #elif defined(__linux__)
-
+#include <poll.h>
 #endif
 
 
@@ -227,18 +222,25 @@ TEST(read_fd, read_fd_more_than_max)
 		std::string to_send = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!!!!!!!!!!!!!!!!!!!";
 		client_sock->send(to_send);
 
-		auto sock = listen_sock->accept();
-		ASSERT_TRUE(sock != nullptr);
-		sock->set_is_blocking(false);
+		auto accepted_sock = listen_sock->accept();
+		ASSERT_TRUE(accepted_sock != nullptr);
+		accepted_sock->set_is_blocking(false);
 
-		// to do when switch to crossplatform
+		int result = 0;
+#if defined(_WIN32) || defined(_WIN64)
 		WSAPOLLFD fd;
-		fd.fd = sock->get_s();
+		fd.fd = accepted_sock->get_s();
 		fd.events = POLLRDNORM;
-		int result = WSAPoll(&fd, 1, 1000);
+		result = WSAPoll(&fd, 1, 1000);
+#elif defined(__linux__)
+		pollfd fd{};
+		fd.fd = accepted_sock->get_s();
+		fd.events = POLLIN;
+		result = poll(&fd, 1, 1000);
+#endif
 		ASSERT_EQ(1, result);
 
-		int n = buff.read_fd(sock->get_s());
+		int n = buff.read_fd(accepted_sock->get_s());
 		std::string res_read;
 		if(n > 0)
 			res_read = buff.read_next(t1.size() + n);
@@ -285,11 +287,19 @@ TEST(read_fd, read_fd_empty)
 		accepted_sock->set_is_blocking(false);
 
 		client_sock->shutdown();
-		// to do when switch to crossplatform
+
+		int result = 0;
+#if defined(_WIN32) || defined(_WIN64)
 		WSAPOLLFD fd;
 		fd.fd = accepted_sock->get_s();
 		fd.events = POLLRDNORM;
-		int result = WSAPoll(&fd, 1, 1000);
+		result = WSAPoll(&fd, 1, 1000);
+#elif defined(__linux__)
+		pollfd fd{};
+		fd.fd = accepted_sock->get_s();
+		fd.events = POLLIN;
+		result = poll(&fd, 1, 1000);
+#endif
 		ASSERT_EQ(1, result);
 
 		int n = buff.read_fd(accepted_sock->get_s());

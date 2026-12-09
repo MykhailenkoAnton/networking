@@ -24,6 +24,8 @@ public:
 
 private:
 
+	void update_buffer_data(int data_bytes, const char* buff);
+
 	size_t writeble_bytes() const;
 
 	int _capacity = 1024;

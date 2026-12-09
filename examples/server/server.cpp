@@ -1,4 +1,4 @@
-#pragma once
+
 #include <iostream>
 #include <string>
 #include <memory>
@@ -65,9 +65,10 @@ int main()
 		});
 
 		serv.start();
+		duration dur(3.0); // default 3.0 sec;
 		while (true)
 		{
-			serv.update();
+			serv.update(dur);
 		}
 
 	}

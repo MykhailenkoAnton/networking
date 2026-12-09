@@ -1,102 +1,88 @@
 #include "tcp_socket.h"
 
-#include <stdexcept>
-
 #include "sock_addr.h"
+
+
+#if defined(_WIN32) || defined(_WIN64)
+#include <winsock2.h>
+#elif defined(__linux__)
+#include <fcntl.h>
+#endif
 
 
 tcpsocket::~tcpsocket()
 {
-	closesocket(s);
+#if defined(_WIN32) || defined(_WIN64)
+	::closesocket(s);
+#elif defined(__linux__)
+	::close(s);
+#endif
 }
 
 std::unique_ptr<tcpsocket> tcpsocket::create(address_family_info family_info)
 {
-	SOCKET s_t = socket(static_cast<int>(family_info), SOCK_STREAM, IPPROTO_TCP);
-	if (s_t == INVALID_SOCKET)
+	sock s_t = ::socket(static_cast<int>(family_info), SOCK_STREAM, IPPROTO_TCP);
+	if (s_t == invalid_sock)
 	{
-		std::string error_msg = "failed to cteate socket with error " + std::to_string(WSAGetLastError());
-		throw std::runtime_error(error_msg);
+		return nullptr;
 	}
 
 	return std::unique_ptr<tcpsocket>(new tcpsocket(s_t));
 }
 
-void tcpsocket::connect(std::string address, std::string port)
+int tcpsocket::connect(std::string address, std::string port)
 {
 	address_info info(address, std::stoi(port));
-	int connect_result = ::connect(s, info.get_soc_addrinfo(), info.get_size());
-	if (connect_result == SOCKET_ERROR)
-	{
-		std::string error_msg = "unabled to connect: " + std::to_string(WSAGetLastError());
-		throw std::runtime_error(error_msg);
-	}
+	return ::connect(s, info.get_soc_addrinfo(), info.get_size());
 }
 
-void tcpsocket::send(std::string message)
+int tcpsocket::send(std::string message)
 {
-	int send_result = ::send(s, message.c_str(), message.length(), 0);
-	if (send_result == SOCKET_ERROR)
-	{
-		std::string error_msg = "send failed with error " + std::to_string(WSAGetLastError());
-		throw std::runtime_error(error_msg);
-	}
+	return ::send(s, message.c_str(), message.length(), 0);
 }
 
 void tcpsocket::shutdown()
 {
-	int send_result = ::shutdown(s, SD_SEND);
-	if (send_result == SOCKET_ERROR)
-	{
-		std::string error_msg = "shutdown failed with error " + std::to_string(WSAGetLastError());
-		throw std::runtime_error(error_msg);
-	}
-}
-
-int tcpsocket::receive(void* buffer, int len)
-{
-	int bytes = ::recv(s, static_cast<char*>(buffer), len, 0);
-	if (bytes < 0)
-	{
-		std::string error_msg = "recv faield with error: " + std::to_string(WSAGetLastError());
-	}
-
-	return bytes;
+	::shutdown(s, shutdown_send);
 }
 
 void tcpsocket::bind(const address_info& ai)
 {
-	int bind_result = ::bind(s, ai.get_soc_addrinfo(), ai.get_size());
-	if (bind_result == SOCKET_ERROR)
-	{
-		std::string error_msg = "bind failed with error " + std::to_string(WSAGetLastError());
-		throw std::runtime_error(error_msg);
-	}
+	::bind(s, ai.get_soc_addrinfo(), ai.get_size());
 }
 
 void tcpsocket::listen(int backlog)
 {
-	int listen_result = ::listen(s, backlog);
-	if (listen_result == SOCKET_ERROR)
-	{
-		std::string error_msg = "listen failed with error " + std::to_string(WSAGetLastError());
-		throw std::runtime_error(error_msg);
-	}
+	::listen(s, backlog);
 }
 
 bool tcpsocket::set_is_blocking(bool is_blocking) 
 {
+#if defined(_WIN32) || defined(_WIN64)
 	unsigned long non_blocking = is_blocking ? 0 : 1;
 	return ioctlsocket(s, FIONBIO, &non_blocking) == 0;
+
+#elif defined(__linux__)
+	int flags = ::fcntl(s, F_GETFL, 0);
+	if (flags == -1)
+	{
+		return false;
+	}
+	if (is_blocking)
+		flags &= ~O_NONBLOCK;
+	else
+		flags |= O_NONBLOCK;
+
+	return ::fcntl(s, F_SETFL, flags);
+#endif
 }
 
 std::unique_ptr<tcpsocket> tcpsocket::accept()
 {
-	SOCKET accepted_socket = ::accept(s, nullptr, nullptr);
-	if (accepted_socket == INVALID_SOCKET)
+	sock accepted_socket = ::accept(s, nullptr, nullptr);
+	if (accepted_socket == invalid_sock)
 	{
-		std::string error_msg = "accept failed with error " + std::to_string(WSAGetLastError());
-		throw std::runtime_error(error_msg);
+		return nullptr;
 	}
 
 	return std::unique_ptr<tcpsocket>(new tcpsocket(accepted_socket));

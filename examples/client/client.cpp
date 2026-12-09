@@ -11,6 +11,8 @@
 
 #include "networking/tcp_client.h"
 
+#include "networking/duration.h"
+
 enum class packet_type
 {
 	welcome_msg = 0,
@@ -43,10 +45,10 @@ int main()
 		});
 
 
-	
+		duration dur(-1);
 		while (true)
 		{
-			cli.update();
+			cli.update(dur);
 	
 		}
 	}

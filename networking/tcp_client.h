@@ -11,6 +11,8 @@
 
 #include "types.h"
 
+#include "duration.h"
+
 class tcpclient
 {
 
@@ -18,7 +20,7 @@ public:
 	tcpclient();
 	~tcpclient();
 
-	void update();
+	void update(const duration& time_in_ms);
 
 	void connect(std::string adr, std::string port);
 	void send(std::string msg);

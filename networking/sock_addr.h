@@ -1,17 +1,19 @@
 #pragma once
 
+#include <string>
 #include <iostream>
 
-#if defined(_WIN32) || defined(_WIN64)
+#include <logger/log.h>
 
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
+#if defined(_WIN32) || defined(_WIN64)
 #include <winsock2.h>
 #include <ws2tcpip.h>
-
 #elif defined(__linux__)
-
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
 #endif
+
 
 
 class address_info
@@ -22,9 +24,9 @@ public:
 		_ai_info.sin_family = AF_INET;
 		_ai_info.sin_port = htons(port);
 
-		if (InetPton(AF_INET, address.c_str(), &_ai_info.sin_addr) <= 0)
+		if (int err = inet_pton(AF_INET, address.c_str(), &_ai_info.sin_addr); err != 1)
 		{
-			std::cout << "er" << std::endl;
+			LOG_NET(error, "InerPton faied with err {}", err);
 		}
 	}
 
@@ -39,7 +41,7 @@ public:
 	}
 
 private:
-	sockaddr_in _ai_info;
+	sockaddr_in _ai_info{};
 };
 
 

@@ -1,11 +1,12 @@
 #include "tcp_connection.h"
 
-#include <iostream>
+#include <logger/log.h>
 
 
 tcp_connection::tcp_connection(std::unique_ptr<tcpsocket> socket) :
 						m_Socket(std::move(socket)), m_Channel(std::make_unique<channel>(m_Socket->get_s())), _close_cb(nullptr), buff(16)
 {
+	m_Socket->set_is_blocking(false);
 	m_Channel->set_read_callback([this]() 
 	{
 		read();
@@ -51,7 +52,7 @@ void tcp_connection::read()
 
 void tcp_connection::hande_err()
 {
-	std::cout << "socket " << m_Socket->get_s() << " failed with error: " << WSAGetLastError() << std::endl;
+	LOG_NET(error, "hande_err");
 
 	if (_close_cb)
 		_close_cb(m_Socket->get_s());

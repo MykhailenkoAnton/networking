@@ -5,11 +5,11 @@
 tcpclient::tcpclient() : connection(std::make_shared<tcp_connection>(std::move(tcpsocket::create(address_family_info::INET)))), _poller(std::make_unique<poller>())
 {
 	
+	connection->get_channel().update_events(READ_EVENTS);
 	_poller->add_channel(connection->get_channel());
 	//
 	connection->set_close_cb([this](sock s) 
 	{
-		std::cout << "host closed connection\n";
 		connection.reset();
 		// reconnect???
 	});
@@ -22,9 +22,9 @@ tcpclient::~tcpclient()
 	connection.reset();
 }
 
-void tcpclient::update()
+void tcpclient::update(const duration& time_in_ms)
 {
-	_poller->update(3000);
+	_poller->update(time_in_ms);
 }
 
 void tcpclient::connect(std::string adr, std::string por)
