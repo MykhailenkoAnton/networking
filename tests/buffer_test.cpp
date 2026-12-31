@@ -271,14 +271,14 @@ TEST(read_fd, read_fd_empty)
 		ASSERT_TRUE(listen_sock != nullptr);
 
 		listen_sock->set_is_blocking(false);
-		address_info adr_inf("0.0.0.0", 27015);
+		address_info adr_inf("0.0.0.0", 27017);
 		listen_sock->bind(adr_inf);
 		listen_sock->listen();
 
 		//
 		std::unique_ptr<tcpsocket> client_sock = tcpsocket::create(address_family_info::INET);
 		ASSERT_TRUE(client_sock != nullptr);
-		client_sock->connect("127.0.0.1", "27015");
+		client_sock->connect("127.0.0.1", "27017");
 		std::string to_send = "";
 		client_sock->send(to_send);
 
